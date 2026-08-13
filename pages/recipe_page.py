@@ -37,16 +37,10 @@ class RecipePage(BasePage):
     def search_and_select_ingredient(self, ingredient_name, amount):
         try:
   
-            ingredient_search = self.wait.until(
-                EC.visibility_of_element_located(RecipeLocators.INGREDIENT_SEARCH_INPUT)
-            )
+            ingredient_search = self.wait_for_element_visible(RecipeLocators.INGREDIENT_SEARCH_INPUT)
             ingredient_search.clear()
             ingredient_search.send_keys(ingredient_name)
-            
-   
-            options = self.wait.until(
-                EC.presence_of_all_elements_located(RecipeLocators.INGREDIENT_OPTIONS)
-            )
+            options = self.wait_for_elements_present(RecipeLocators.INGREDIENT_OPTIONS)
             
 
             selected = False
@@ -67,30 +61,23 @@ class RecipePage(BasePage):
                 raise Exception(f"Не найден вариант для ингредиента '{ingredient_name}'")
             
 
-            amount_input = self.wait.until(
-                EC.visibility_of_element_located(RecipeLocators.INGREDIENT_AMOUNT_INPUT)
-            )
+            amount_input = self.wait_for_element_visible(RecipeLocators.INGREDIENT_AMOUNT_INPUT)
             amount_input.clear()
             amount_input.send_keys(str(amount))
             
-
-            add_button = self.wait.until(
-                EC.element_to_be_clickable(RecipeLocators.ADD_INGREDIENT_BUTTON)
-            )
+            add_button = self.wait_for_element_clickable(RecipeLocators.ADD_INGREDIENT_BUTTON)
             add_button.click()
-            
-
-            self.wait.until(
-                EC.presence_of_element_located(RecipeLocators.ADD_INGREDIENT_BUTTON)
-            )
+            self.wait_for_element_present(RecipeLocators.ADD_INGREDIENT_BUTTON)
             
         except Exception as e:
-            self.driver.save_screenshot(f"error_ingredient_{ingredient_name}.png")
+            self.save_screenshot(f"error_ingredient_{ingredient_name}.png")
             raise
-            
+
+    @allure.step("Загрузка изображения")        
     def upload_image(self, image_path):
         element = self.wait.until(EC.presence_of_element_located(self.IMAGE_INPUT))
         element.send_keys(image_path)        
+
     
     @allure.step("Нажатие кнопки 'Создать рецепт'")
     def submit_recipe(self):
@@ -110,10 +97,7 @@ class RecipePage(BasePage):
     @allure.step("Получение названия рецепта из карточки")
     def get_recipe_title(self):
         try:
-            title_element = self.wait.until(
-                EC.visibility_of_element_located(RecipeLocators.RECIPE_TITLE)
-            )
-            return title_element.text
+            return self.get_element_text(RecipeLocators.RECIPE_TITLE)
         except TimeoutException:
             return ""
     

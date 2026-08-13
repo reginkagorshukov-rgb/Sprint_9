@@ -3,7 +3,6 @@ from pages.login_page import LoginPage
 from pages.recipe_page import RecipePage
 from data.test_data_existing_users import ExistingUsers
 from data.test_data_recipes import TestRecipeData
-from data.test_data_recipes import full_recipe_data, minimal_recipe_data, recipe_with_ingredient_data
 from urls import Urls
 from locators.recipe_locators import RecipeLocators
 from selenium.webdriver.common.by import By
@@ -12,10 +11,10 @@ from selenium.webdriver.support import expected_conditions as EC
 @allure.feature("Создание рецепта")
 class TestCreateRecipe:
 
-    @allure.story("Авторизоваться и перейти на таб «Создать рецепт»")
+    @allure.title("Авторизоваться и перейти на таб «Создать рецепт»")
     def test_navigate_to_create_recipe(self, driver, existing_user):
         login_page = LoginPage(driver)
-        recipe_page = RecipePage(driver)
+        
         login_page.navigate_to(Urls.SIGNIN_PAGE)
         login_page.login_user(existing_user.email, existing_user.password)
         with allure.step("Проверка авторизация пользователя"):
@@ -25,8 +24,9 @@ class TestCreateRecipe:
         with allure.step("Проверка перехода на страницу создания рецепта"):
             assert "create" in login_page.get_current_url().lower()
    
-    @allure.story("Заполнить все поля формы создания рецепта и нажать кнопку «Создать рецепт»")
-    def test_create_recipe_full_flow(self, driver, existing_user, full_recipe_data, image_path):
+    @allure.title("Заполнить все поля формы создания рецепта и нажать кнопку «Создать рецепт»")
+    def test_create_recipe_full_flow(self, driver, existing_user, image_path):
+        full_recipe_data = TestRecipeData.get_full_recipe()
         login_page = LoginPage(driver)
         recipe_page = RecipePage(driver)
         login_page.navigate_to(Urls.SIGNIN_PAGE)

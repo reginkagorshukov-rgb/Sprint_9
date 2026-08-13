@@ -18,16 +18,6 @@ class ExistingUsers:
         last_name="User"
     )
     
-
-    
     @staticmethod
     def get_default_user():
         return ExistingUsers.DEFAULT_USER
-    
-    @staticmethod
-    def get_user_by_email(email):
-        users = [ExistingUsers.DEFAULT_USER, ExistingUsers.ADMIN_USER]
-        for user in users:
-            if user.email == email:
-                return user
-        return None

@@ -3,6 +3,9 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException
 from urls import Urls
 import allure
+from typing import List, Tuple, Any
+from selenium.webdriver.remote.webelement import WebElement
+
 
 class BasePage:
     
@@ -43,17 +46,32 @@ class BasePage:
     def get_current_url(self):
         return self.driver.current_url
 
-    @allure.step("Поиск всех элементов по локатору")
-    def find_elements(self, locator):
-        return self.driver.find_elements(*locator)
+    @allure.step("Получение атрибута элемента")
+    def get_element_attribute(self, locator, attribute_name):
+        element = self.wait.until(EC.presence_of_element_located(locator))
+        return element.get_attribute(attribute_name)
+    
+    @allure.step("Получение текста элемента")
+    def get_element_text(self, locator):
+        element = self.wait.until(EC.visibility_of_element_located(locator))
+        return element.text
+    
+    @allure.step("Сохранение скриншота")
+    def save_screenshot(self, filename):
+        self.driver.save_screenshot(filename)
 
-    @allure.step("Ожидание появления хотя бы одного элемента")
-    def wait_for_any_element(self, locators_list, timeout=10):        
-        for locator in locators_list:
-            try:
-                element = WebDriverWait(self.driver, timeout).until(
-                    EC.presence_of_element_located(locator))
-                return element
-            except:
-                continue
-        raise Exception(f"Ни один из локаторов не найден: {locators_list}")
+    @allure.step("Ожидание видимости элемента")
+    def wait_for_element_visible(self, locator: Tuple[Any, str], timeout: int = 10) -> WebElement:
+        return self.wait.until(EC.visibility_of_element_located(locator))
+    
+    @allure.step("Ожидание кликабельности элемента")
+    def wait_for_element_clickable(self, locator: Tuple[Any, str], timeout: int = 10) -> WebElement:
+        return self.wait.until(EC.element_to_be_clickable(locator))
+    
+    @allure.step("Ожидание наличия всех элементов")
+    def wait_for_elements_present(self, locator: Tuple[Any, str], timeout: int = 10) -> List[WebElement]:
+        return self.wait.until(EC.presence_of_all_elements_located(locator)) 
+
+    @allure.step("Ожидание присутствия элемента в DOM")
+    def wait_for_element_present(self, locator: Tuple[Any, str], timeout: int = 10) -> WebElement:
+        return self.wait.until(EC.presence_of_element_located(locator))    
